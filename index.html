@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoiree - Catatan Pribadi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Merriweather', serif;
+            background: linear-gradient(135deg, #FFE5E5 0%, #FFD4B8 50%, #FFC2A8 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFB5C5 0%, #FF9A85 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 154, 133, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            color: white;
+            font-weight: 700;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header i {
+            margin-right: 10px;
+        }
+
+        .container-main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(255, 154, 133, 0.2);
+        }
+
+        .search-box input {
+            border: none;
+            background: #FFF5F5;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-family: 'Merriweather', serif;
+            width: 100%;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 154, 133, 0.3);
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(255, 154, 133, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeIn 0.5s;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 154, 133, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .note-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+        }
+
+        .note-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .note-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #FFE5E5, #FFD4B8);
+            color: #FF6B6B;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background: none;
+            border: none;
+            color: #FF9A85;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s, transform 0.2s;
+        }
+
+        .btn-action:hover {
+            color: #FF6B6B;
+            transform: scale(1.2);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #FFB5C5 0%, #FF9A85 100%);
+            padding: 15px;
+            box-shadow: 0 -4px 15px rgba(255, 154, 133, 0.3);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: white;
+            border: none;
+            color: #FF6B6B;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Merriweather', serif;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(255, 107, 107, 0.2);
+        }
+
+        .nav-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .nav-item i {
+            margin-right: 8px;
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #FFB5C5 0%, #FF9A85 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            border: none;
+        }
+
+        .form-control, .form-select {
+            border-radius: 15px;
+            border: 2px solid #FFE5E5;
+            padding: 12px;
+            font-family: 'Merriweather', serif;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #FF9A85;
+            box-shadow: 0 0 0 3px rgba(255, 154, 133, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FFB5C5 0%, #FF9A85 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 12px 30px;
+            font-family: 'Merriweather', serif;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #FF9A85 0%, #FF6B6B 100%);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #FF9A85;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #FFE5E5;
+            border-top: 4px solid #FF9A85;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(255, 154, 133, 0.2);
+        }
+
+        .filter-btn {
+            background: #FFF5F5;
+            border: 2px solid #FFE5E5;
+            color: #FF6B6B;
+            padding: 8px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Merriweather', serif;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: linear-gradient(135deg, #FFB5C5 0%, #FF9A85 100%);
+            color: white;
+            border-color: #FF9A85;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-book-heart"></i>Memoiree</h1>
+    </div>
+
+    <div class="container-main">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Cari catatan...">
+        </div>
+
+        <div class="category-filter" id="categoryFilter">
+            <button class="filter-btn active" data-category="all">Semua</button>
+            <button class="filter-btn" data-category="Pribadi">Pribadi</button>
+            <button class="filter-btn" data-category="Pekerjaan">Pekerjaan</button>
+            <button class="filter-btn" data-category="Perjalanan">Perjalanan</button>
+            <button class="filter-btn" data-category="Inspirasi">Inspirasi</button>
+            <button class="filter-btn" data-category="Lainnya">Lainnya</button>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="color: #FF9A85; margin-top: 15px;">Memuat catatan...</p>
+        </div>
+
+        <div id="notesContainer"></div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-book-open"></i>
+            <h3>Belum Ada Catatan</h3>
+            <p>Mulai tulis pengalaman harimu!</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item" onclick="showAddModal()">
+            <i class="fas fa-plus"></i><span>Tulis</span>
+        </button>
+        <button class="nav-item" onclick="loadNotes()">
+            <i class="fas fa-sync-alt"></i><span>Refresh</span>
+        </button>
+    </div>
+
+    <!-- Modal Add/Edit -->
+    <div class="modal fade" id="noteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="fas fa-pen"></i> Tulis Catatan Baru
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="noteForm">
+                        <input type="hidden" id="noteId">
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-heading"></i> Judul</label>
+                            <input type="text" class="form-control" id="noteTitle" required placeholder="Tulis judul...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-align-left"></i> Isi Catatan</label>
+                            <textarea class="form-control" id="noteContent" rows="6" required placeholder="Ceritakan harimu..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-folder"></i> Kategori</label>
+                            <select class="form-select" id="noteCategory">
+                                <option value="Pribadi">Pribadi</option>
+                                <option value="Pekerjaan">Pekerjaan</option>
+                                <option value="Perjalanan">Perjalanan</option>
+                                <option value="Inspirasi">Inspirasi</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-tags"></i> Tag (pisahkan dengan koma)</label>
+                            <input type="text" class="form-control" id="noteTags" placeholder="contoh: liburan, keluarga, bahagia">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save"></i> Simpan Catatan
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let notes = [];
+        let currentFilter = 'all';
+        let editingId = null;
+
+        // Load notes from localStorage
+        function loadNotes() {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'block';
+
+            setTimeout(() => {
+                const stored = localStorage.getItem('memoireeNotes');
+                notes = stored ? JSON.parse(stored) : [];
+                displayNotes();
+                loader.style.display = 'none';
+            }, 500);
+        }
+
+        // Display notes
+        function displayNotes(filteredNotes = null) {
+            const container = document.getElementById('notesContainer');
+            const emptyState = document.getElementById('emptyState');
+            const notesToShow = filteredNotes || notes;
+
+            if (notesToShow.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            container.innerHTML = notesToShow.map(note => `
+                <div class="note-card">
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    <div class="note-meta">
+                        <div>
+                            <div class="note-tags">
+                                <span class="tag"><i class="fas fa-folder"></i> ${note.category}</span>
+                                ${note.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                            </div>
+                            <div style="margin-top: 8px;">
+                                <i class="far fa-calendar"></i> ${note.date}
+                            </div>
+                        </div>
+                        <div class="note-actions">
+                            <button class="btn-action" onclick="editNote('${note.id}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteNote('${note.id}')" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Save note
+        document.getElementById('noteForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            const category = document.getElementById('noteCategory').value;
+            const tagsInput = document.getElementById('noteTags').value;
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+
+            if (editingId) {
+                const index = notes.findIndex(n => n.id === editingId);
+                notes[index] = {
+                    ...notes[index],
+                    title,
+                    content,
+                    category,
+                    tags,
+                    updatedAt: new Date().toLocaleString('id-ID')
+                };
+                editingId = null;
+            } else {
+                const newNote = {
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    category,
+                    tags,
+                    date: new Date().toLocaleString('id-ID'),
+                    updatedAt: new Date().toLocaleString('id-ID')
+                };
+                notes.unshift(newNote);
+            }
+
+            localStorage.setItem('memoireeNotes', JSON.stringify(notes));
+            displayNotes();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('noteModal'));
+            modal.hide();
+            document.getElementById('noteForm').reset();
+        });
+
+        // Edit note
+        function editNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            editingId = id;
+            document.getElementById('noteId').value = note.id;
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            document.getElementById('noteCategory').value = note.category;
+            document.getElementById('noteTags').value = note.tags.join(', ');
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Catatan';
+
+            const modal = new bootstrap.Modal(document.getElementById('noteModal'));
+            modal.show();
+        }
+
+        // Delete note
+        function deleteNote(id) {
+            if (!confirm('Yakin ingin menghapus catatan ini?')) return;
+
+            notes = notes.filter(n => n.id !== id);
+            localStorage.setItem('memoireeNotes', JSON.stringify(notes));
+            displayNotes();
+        }
+
+        // Show add modal
+        function showAddModal() {
+            editingId = null;
+            document.getElementById('noteForm').reset();
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-pen"></i> Tulis Catatan Baru';
+            const modal = new bootstrap.Modal(document.getElementById('noteModal'));
+            modal.show();
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = notes.filter(note => 
+                note.title.toLowerCase().includes(search) ||
+                note.content.toLowerCase().includes(search) ||
+                note.tags.some(tag => tag.toLowerCase().includes(search))
+            );
+            displayNotes(currentFilter === 'all' ? filtered : filtered.filter(n => n.category === currentFilter));
+        });
+
+        // Category filter
+        document.getElementById('categoryFilter').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('filter-btn')) return;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+
+            currentFilter = e.target.dataset.category;
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = notes;
+            if (searchValue) {
+                filtered = notes.filter(note => 
+                    note.title.toLowerCase().includes(searchValue) ||
+                    note.content.toLowerCase().includes(searchValue) ||
+                    note.tags.some(tag => tag.toLowerCase().includes(searchValue))
+                );
+            }
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(n => n.category === currentFilter);
+            }
+
+            displayNotes(filtered);
+        });
+
+        // Initialize
+        loadNotes();
+    </script>
+</body>
+</html>
